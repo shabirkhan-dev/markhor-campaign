@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 66 78"><defs><g id="half" fill="#ff7437">
+<path d="M27 43C11 41 11 29 18 23Q23 17 11 5C17 6 27 13 26 20C26 26 17 29 22 34L27 37Z"/>
+<path d="M26 35C30 30 28 25 25 24L21 29ZM17 19C10 14 8 7 10 0L15 9L19 16Z"/>
+<path d="M32 40L22 42L3 36Q8 49 20 48L19 53L26 64L28 72L32 77V66L28 61L27 53L22 48L30 51Z"/>
+</g></defs><use href="#half"/><use href="#half" transform="translate(66 0) scale(-1 1)"/><path fill="#ff7437" d="M31 39H35L34 54L33 58L32 54ZM29 60L33 62L37 60L33 66Z"/></svg>
