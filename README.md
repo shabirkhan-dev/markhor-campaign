@@ -17,7 +17,13 @@ Serve this directory with any static server. No build or package installation is
 
 The [public pledge wall](https://github.com/shabirkhan-dev/markhor-campaign/issues/1) uses GitHub accounts. One heart reaction on the opening post counts as one public signature. Comments are optional. The site reads the heart count from GitHub when the action section approaches the viewport. The link still works if that request fails.
 
-Private pledge cards use local browser storage and render on a canvas. Names, locations and notes stay in that browser. Existing local entries stay private. The site does not send advocacy messages, take donations or register people for a fund.
+Private posters use local browser storage and render on a canvas. Names, locations and notes stay in that browser. Existing local entries stay private. Sharing uses the native share sheet when available and otherwise downloads a PNG. The site does not send advocacy messages, take donations or register people for a fund.
+
+## Interactions
+
+- The field guide opens a source-linked note for each of three markers. Use the marker again to close a note.
+- Drag the comparison handle, use the arrow keys, or select either caption. The displayed bid comes from the same data as the auction chart.
+- Visitors can choose a print palette or personalize a poster without a GitHub account. The paper edge, postmark and lettering are drawn on the exported image. Only a deliberate heart reaction on GitHub counts toward the public total.
 
 ## Evidence
 

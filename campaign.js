@@ -207,6 +207,12 @@ function showList(){
     remove.textContent='Delete';remove.onclick=()=>{
       if(remove.textContent==='Delete'){remove.textContent='Confirm deletion';return}
       entries.splice(i,1)
+      if(cardEntry===entry){
+        cardEntry=null
+        $('#cardView').replaceChildren()
+        $('.customize').textContent='Add my name'
+        previewPrint()
+      }
       if(!persist())list.textContent='Storage unavailable. Could not save that change.'
       else showList()
     }
@@ -217,43 +223,147 @@ function showList(){
 $('#history').hidden=!entries.length
 $('#history').onclick=()=>{showList();pledge.showModal()}
 $('#allCards').onclick=showList
-let currentCard
-async function renderCard(entry,warn=false){
-  panel('saved')
-  const stage=$('#cardView'), status=$('#saved .status')
-  stage.textContent='Preparing card…'
-  status.textContent=warn?'Browser storage unavailable. Save the image to keep your pledge.':''
-  $('#download').disabled=true
-  const canvas=document.createElement('canvas')
-  canvas.width=1080;canvas.height=1350
-  const c=canvas.getContext('2d'),image=new Image()
-  image.src="assets/markhor.webp"
-  try{await document.fonts.load("148px High");await document.fonts.ready;await image.decode()}catch{}
-  c.fillStyle='#0c1916';c.fillRect(0,0,1080,1350)
-  if(image.naturalWidth)c.drawImage(image,-680,0,1780,1000)
-  const shadow=c.createLinearGradient(0,250,0,1010)
-  shadow.addColorStop(0,'#08151300');shadow.addColorStop(1,'#0c1916')
-  c.fillStyle=shadow;c.fillRect(0,0,1080,1020)
-  c.fillStyle='#fff9ed';c.font='148px High, sans-serif';c.fillText('WORTH MORE',64,663,960)
-  c.fillStyle='#ff773d';c.fillText('ALIVE.',64,790)
-  c.fillStyle='#fff9ed';c.font='700 40px DM, sans-serif'
-  c.fillText([entry.name,entry.location].filter(Boolean).join('  /  '),66,875,948)
-  c.font='39px DM, sans-serif'
-  const copy=String(entry.note||'I stand for an end to markhor trophy hunting and for community-led conservation in Gilgit-Baltistan.').slice(0,160)
-  const lines=[]
-  let line=''
-  for(const w of copy.split(/\s+/)){
-    if(line && c.measureText(line+' '+w).width>945){lines.push(line);line=''}
-    line+=(line?' ':'')+w
+// Only the image a visitor chooses to share leaves their device.
+const art=new Image()
+art.fetchPriority='low'
+art.src='assets/print.webp'
+const artReady=Promise.all([art.decode(),document.fonts.load('78px Park'),document.fonts.load('88px Hand'),document.fonts.load('700 30px DM')]).catch(()=>null)
+const stamp=$('#printPreview'), inkButtons=$('.inks').cloneNode(true)
+$('#moreInks').append(inkButtons)
+let color=0, currentCard=null, cardEntry=null, file=null, revision=0
+function drawPostmark(c){
+  c.save()
+  c.translate(897,1340);c.rotate(-.12)
+  c.strokeStyle='#14382b';c.lineWidth=6
+  for(const r of [91,104]){
+    c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()
   }
-  lines.push(line)
-  lines.forEach((l,i)=>c.fillText(l,66,958+53*i,946))
-  c.fillStyle='#ff945b';c.font='700 27px DM, sans-serif'
-  c.fillText('MARKHOR   /   GILGIT-BALTISTAN, PAKISTAN',66,1230)
-  c.fillStyle='#f8f4e9';c.font='25px DM, sans-serif';c.fillText(site.replace('https://',''),66,1280)
-  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Worth more alive. '+entry.name+'. '+copy)
-  stage.replaceChildren(canvas);currentCard=canvas;$('#download').disabled=false
+  c.beginPath()
+  c.moveTo(-70,35);c.lineTo(-32,-15);c.lineTo(-11,6);c.lineTo(23,-44);c.lineTo(69,35);c.closePath()
+  c.moveTo(-32,35);c.lineTo(-11,6);c.moveTo(6,-19);c.lineTo(21,-9);c.lineTo(32,-21)
+  c.moveTo(-27,-49);c.arc(-38,-49,11,0,2*Math.PI);c.stroke()
+  for(let y=0;y<4;y++){
+    c.beginPath();c.moveTo(-302,y*23-46);c.bezierCurveTo(-239,y*23-88,-187,y*23-11,-91,y*23-52);c.stroke()
+  }
+  c.restore()
 }
+function drawPrint(entry,ink){
+  const canvas=document.createElement('canvas')
+  canvas.width=1080;canvas.height=entry?.note?1740:1500
+  const c=canvas.getContext('2d'), cream='#ffedbd'
+  c.fillStyle=cream;c.fillRect(0,0,1080,canvas.height)
+  c.drawImage(art,45,45,990,1238)
+  if(ink){
+    // Swap the warm inks while retaining the paper and dark linework.
+    const pixels=c.getImageData(45,45,990,1238),d=pixels.data
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i],g=d[i+1],b=d[i+2]
+      if(r<=g || g<b)continue
+      const t=Math.min(1,(r-g)/92)*Math.min(1,(r-b)/135)
+      const target=ink===1?[255,193,57]:[86,192,191]
+      for(let j=0;j<3;j++)d[i+j]+=t*(target[j]*(r/255)-d[i+j])
+    }
+    c.putImageData(pixels,45,45)
+  }
+  c.fillStyle=cream;c.textAlign='center'
+  c.font='98px Park, sans-serif';c.fillText('WORTH MORE',540,185,918)
+  c.font='156px Park, sans-serif';c.fillText('ALIVE',540,337,906)
+  c.fillStyle='#123829';c.textAlign='left'
+  const name=entry?.name||'Keep it wild!'
+  c.font='88px Hand, cursive'
+  const size=Math.min(88,Math.max(34,88*514/c.measureText(name).width))
+  c.font=size+'px Hand, cursive'
+  c.fillText(name,81,entry?.location?1376:1396,510)
+  if(entry?.location){c.font='700 29px DM';c.fillText(entry.location,82,1424,510)}
+  drawPostmark(c)
+  c.font='700 22px DM';c.fillText('MARKHOR   /   GILGIT-BALTISTAN, PAKISTAN',80,1460,700)
+  if(entry?.note){
+    c.font='34px DM'
+    const lines=[]
+    let line=''
+    for(const word of String(entry.note).trim().slice(0,160).split(/\s+/)){
+      if(line && c.measureText(line+' '+word).width>920){lines.push(line);line=''}
+      line+=(line?' ':'')+word
+    }
+    lines.push(line)
+    const gap=Math.min(43,211/lines.length)
+    c.font=Math.min(34,gap*.84)+'px DM'
+    lines.forEach((l,i)=>c.fillText(l,80,1517+i*gap,918))
+  }
+  // Punch a perforated edge into the exported PNG, too.
+  c.globalCompositeOperation='destination-out'
+  for(let x=30;x<1080;x+=60)for(const y of [0,canvas.height]){
+    c.beginPath();c.arc(x,y,14,0,7);c.fill()
+  }
+  for(let y=30;y<canvas.height;y+=60)for(const x of [0,1080]){
+    c.beginPath();c.arc(x,y,14,0,7);c.fill()
+  }
+  canvas.setAttribute('role','img')
+  canvas.setAttribute('aria-label','Worth more alive. '+name+'. '+(entry?.note||'A markhor above a mountain valley.'))
+  return canvas
+}
+async function previewPrint(){
+  const token=++revision
+  all('.inks').forEach(group=>select([...group.children],color))
+  all('.printActions button,#download,#shareCard').forEach(b=>b.disabled=true)
+  $('.printStatus').textContent=''
+  if(!await artReady){
+    $('.printStatus').textContent='Poster unavailable. Reload to try again.'
+    $('#cardView').textContent='Poster unavailable. Reload to try again.'
+    return
+  }
+  if(token!==revision)return
+  currentCard=drawPrint(cardEntry,color)
+  stamp.replaceChildren(currentCard)
+  if(cardEntry){
+    const copy=currentCard.cloneNode()
+    copy.getContext('2d').drawImage(currentCard,0,0)
+    $('#cardView').replaceChildren(copy)
+  }
+  currentCard.toBlob(blob=>{
+    if(token!==revision)return
+    file=blob?new File([blob],'Markhor-pledge.png',{type:'image/png'}):null
+    all('.printActions button,#download,#shareCard').forEach(b=>b.disabled=false)
+  },'image/png')
+}
+all('.inks').forEach(group=>[...group.children].forEach((b,i)=>b.onclick=()=>{
+  color=i
+  previewPrint()
+}))
+function renderCard(entry,warn=false){
+  panel('saved')
+  cardEntry=entry
+  $('.customize').textContent='Personalize again'
+  $('#cardView').textContent='Preparing poster…'
+  $('#saved .status').textContent=warn?'Browser storage unavailable. Save the image to keep your pledge.':''
+  previewPrint()
+}
+$('.customize').onclick=()=>{panel('privatePanel');pledge.showModal();form.elements.person.focus()}
+function downloadPrint(){
+  const a=document.createElement('a')
+  a.href=file?URL.createObjectURL(file):currentCard.toDataURL('image/png')
+  a.download='Markhor-pledge.png'
+  document.body.append(a)
+  a.click()
+  a.remove()
+  if(file)setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+async function sharePrint(){
+  const status=pledge.open?$('#saved .status'):$('.printStatus')
+  status.textContent=''
+  try{
+    if(file && navigator.canShare?.({files:[file]})){
+      await navigator.share({title:'Markhor · Worth More Alive',files:[file]})
+      return
+    }
+  }catch(e){if(e.name==='AbortError')return}
+  downloadPrint()
+  status.textContent='Direct sharing is unavailable. Attach the downloaded poster to your post.'
+}
+$('#shareCard').onclick=$('#sharePrint').onclick=sharePrint
+$('#download').onclick=$('#savePrint').onclick=downloadPrint
+previewPrint()
+
 form.onsubmit=e=>{
   e.preventDefault()
   const fields=new FormData(form)
@@ -263,8 +373,53 @@ form.onsubmit=e=>{
   entries.unshift(entry)
   renderCard(entry,!persist());form.reset()
 }
-$('#download').onclick=()=>{
-  const a=document.createElement('a')
-  a.href=currentCard.toDataURL('image/jpeg',.94)
-  a.download='Markhor-pledge.jpg';a.click()
+
+// The field guide describes the species. Population figures remain district-specific.
+const coatSource='https://cites.org/sites/default/files/documents/21-22Pakistan.pdf#page=124'
+const notes=[
+  ['Spiral horns','Both sexes have horns. A male’s larger corkscrews stay with him for life, and he uses them to spar during the breeding season.','https://lazoo.org/explore-your-zoo/our-animals/mammals/tadjik-markhor/'],
+  ['Winter coat','The hair along a markhor’s flanks grows longer in winter. Look for the shorter coat when the mountains warm up.',coatSource],
+  ['Long mane','Follow the long hair from the front of the neck down the chest. This shaggy mane is a distinctive feature of a male markhor.',coatSource]
+]
+function fieldNote(index){
+  select(all('.spot'),index)
+  $('#tip').hidden=index>=0
+  $('#fact').hidden=index<0
+  if(index<0)return
+  const [title,copy,link]=notes[index]
+  $('#fact h3').textContent=title
+  $('#fact p').textContent=copy
+  $('#fact a').href=link
+  $('#fieldNote').scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'})
 }
+all('.spot').forEach((spot,i)=>spot.onclick=()=>fieldNote(spot.getAttribute('aria-pressed')==='true'?-1:i))
+$('#fact button').onclick=()=>{
+  $('.spot[aria-pressed=true]')?.focus({preventScroll:true})
+  fieldNote(-1)
+}
+
+// A moving divider reveals either landscape. Tapping a caption selects that view.
+const reveal=$('#reveal')
+$('#price').textContent=money(bids[0][1])
+function compare(){
+  const value=Number(reveal.value)
+  const side=value>66?0:value<34?1:-1
+  const position=value===0 || value===100 ? value+'%' : 'calc('+value+'% + '+(27-.54*value)+'px)'
+  $('#compare').style.setProperty('--pos',position)
+  reveal.setAttribute('aria-valuetext',value+'% hunting permit, '+(100-value)+'% local guiding')
+  if(reveal.dataset.side===String(side))return
+  reveal.dataset.side=String(side)
+  select(all('.choices button'),side)
+  $('#comparisonHelp').hidden=side!==-1
+  $('.explain').hidden=side===-1
+  $('.explain').textContent=[
+    'The top bid for 2026–27 buys a permit to hunt one Astore markhor.',
+    'The same living markhor can draw visitors back to local guides and guesthouses each season.'
+  ][side]||''
+}
+reveal.oninput=compare
+all('.choices button').forEach(b=>b.onclick=()=>{
+  reveal.value=b.getAttribute('aria-pressed')==='true'?50:b.dataset.position
+  compare()
+})
+compare()

@@ -17,8 +17,8 @@
 <link rel="preload" href="assets/icon.webp" as="image">
 <link rel="preload" href="assets/sunset.webp" as="image">
 <link rel="preload" href="assets/hand.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="campaign.css">
-<script defer src="campaign.js"></script>
+<link rel="stylesheet" href="campaign.css?v=2">
+<script defer src="campaign.js?v=2"></script>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -37,7 +37,7 @@
 <header class="frame">
 <a href="#top" class="brand"><img src="assets/mark.svg" alt="">Markhor</a>
 <nav id="navigation" aria-label="Campaign">
-<a href="#reality">The cause</a><a href="#stories">Habitat</a><a href="#shift">Auction data</a><a href="#alternative">Alternatives</a><a href="#faq">FAQ</a>
+<a href="#reality">Field guide</a><a href="#stories">Habitat</a><a href="#compare">Two futures</a><a href="#alternative">Alternatives</a><a href="#faq">FAQ</a>
 </nav>
 <div class="toptools"><button class="share" aria-label="Share campaign" data-tool="social"><svg><use href="#share"/></svg></button><a class="take" href="#action"><span>Sign <span class="article">the </span>pledge</span> <svg><use href="#up"/></svg></a><button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu"><i></i><i></i></button></div>
 </header>
@@ -68,7 +68,21 @@
 </svg></a>
 </section>
 <section class="frame section split cause" id="reality">
-<div class="photo"><img loading="lazy" src="assets/ridge.webp" alt="A markhor standing on a steep rocky ridge"><span>Capra falconeri &nbsp;·&nbsp; Gilgit-Baltistan</span></div>
+<article class="field" aria-labelledby="meet">
+  <div class="eyebrow">Field guide</div>
+  <h2 id="meet">Meet the<br> <span>markhor</span></h2>
+  <div class="specimen">
+    <img src="assets/icon.webp" alt="Male markhor showing its spiral horns and long mane" loading="lazy">
+    <span class="scribble" aria-hidden="true"><svg viewBox="0 0 58 36"><path d="M3 34Q17 1 52 7M42 1l11 6-12 7"/></svg>Spiral<br>horns</span>
+    <button class="spot horn" aria-label="Spiral horns" aria-pressed="false" aria-controls="fieldNote"></button>
+    <button class="spot fur" aria-label="Winter coat" aria-pressed="false" aria-controls="fieldNote"></button>
+    <button class="spot mane" aria-label="Long mane" aria-pressed="false" aria-controls="fieldNote"></button>
+  </div>
+  <div id="fieldNote" aria-live="polite" aria-atomic="true">
+    <div id="tip">Tap a marker to explore <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M10 22V10a2 2 0 014 0v9c1-5 5-3 5-1 2-3 4-2 5 1 2-2 5-1 5 3l-2 11H13L4 23c-1-3 1-5 6-1ZM4 12H1M4 4l3 3m5-5v2m6 2 2-3m-1 9 4-1"/></svg></div>
+    <div id="fact" hidden><h3></h3><p></p><a target="_blank" rel="noopener">Source ↗</a><button aria-label="Close field note">×</button></div>
+  </div>
+</article>
 <div><div class="eyebrow">The cause</div>
 <h2>A national icon<br>up for <em>auction.</em></h2>
 <p>On a ridge in Gilgit-Baltistan, a male markhor’s spiral horns rise above the rock. To a wildlife guide, that silhouette is a reason to bring visitors back. To a trophy hunter, it can be the reason to buy a permit.</p>
@@ -92,6 +106,25 @@
 </div></div>
 <div class="mapcredit">Markers indicate districts only. Herd locations are private. Terrain from <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen</a> · SRTM data courtesy of the U.S. Geological Survey.</div>
 </div></section>
+<section id="compare" aria-labelledby="two">
+  <h2 id="two">One markhor.<br>Two futures.</h2>
+  <div class="panorama">
+    <div class="scene tours" aria-hidden="true"></div>
+    <div class="scene hunt">
+      <div class="ticket">
+        <strong id="price"></strong>
+        <span>Top bid</span>
+        <img src="assets/icon.webp" loading="lazy" alt="">
+        <small>2026–27</small>
+      </div>
+    </div>
+    <div class="divider" aria-hidden="true"><span><svg viewBox="0 0 32 24"><path d="M11 5l-7 7 7 7M21 5l7 7-7 7"/></svg></span></div>
+    <input type="range" min="0" max="100" value="50" id="reveal" aria-label="Compare one hunting permit with local guiding" aria-describedby="comparisonHelp">
+  </div>
+  <div class="choices"><button data-position="100">One permit</button><button data-position="0">Local guiding</button></div>
+  <div id="comparisonHelp">Drag to compare</div>
+  <div class="explain" aria-live="polite" hidden></div>
+</section>
 <section id="shift" class="frame section split money">
 <div><div class="eyebrow">Auction data</div><h2>The price of<br>one permit.</h2>
 <p>In Gilgit-Baltistan, bidders compete for the right to hunt an individual animal. The highest Astore markhor bid nearly doubled between the 2023–24 and 2026–27 seasons.</p>
@@ -135,12 +168,28 @@
 <details><summary>How can I help from outside Pakistan?</summary><p>Share the auction reports and the survey with a friend. Ask tour operators who receives visitor fees. On 24 May, International Day of the Markhor, invite your community to speak up.</p><button data-tool="letter">Open the advocacy toolkit</button></details>
 </div></section>
 <section class="dark action" id="action">
-<div class="frame section">
-<div class="eyebrow">Take action</div><h2>Keep the markhor wild.</h2>
+<div class="frame section campaignEnd">
+<div class="pledgeHead"><div class="eyebrow">Your pledge</div><h2>Keep it wild.</h2></div>
+<div class="studio">
+  <div id="printPreview" class="paperPrint"></div>
+  <div class="inks" role="group" aria-label="Poster color">
+    <button aria-label="Sunset orange" aria-pressed="true"></button>
+    <button aria-label="Golden yellow" aria-pressed="false"></button>
+    <button aria-label="Glacier blue" aria-pressed="false"></button>
+  </div>
+  <div class="printActions">
+    <button id="sharePrint"><svg><use href="#share"/></svg>Share my poster</button>
+    <button id="savePrint" aria-label="Download poster"><svg viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 20h16"/></svg></button>
+  </div>
+  <button class="customize under">Add my name</button>
+  <div role="status" class="printStatus"></div>
+</div>
+<div class="pledgeCopy">
 <p>I support ending commercial markhor trophy hunting in Gilgit-Baltistan. I stand with mountain communities working to protect wildlife and earn a living through guiding, conservation and responsible photography.</p>
 <div class="buttons"><button class="btn" id="sign">Sign the pledge <svg><use href="#pen"/></svg></button><button class="share" data-tool="letter">Letter &amp; sharing toolkit <svg><use href="#up"/></svg></button></div>
 <a class="register" href="https://github.com/shabirkhan-dev/markhor-campaign/issues/1" target="_blank" rel="noopener"><span id="publicCount"></span>Public pledge wall on GitHub <svg><use href="#up"/></svg></a>
 <button id="history" hidden>My saved pledges</button>
+</div>
 </div>
 </section></main>
 <footer class="dark"><div class="frame"><a href="#top" class="brand"><img src="assets/mark.svg" alt="">Markhor</a><p>An independent campaign for Gilgit-Baltistan’s wildlife.<br>Campaign scenes include AI-generated illustrations.</p><a href="#top">Back to top <svg><use href="#down"/></svg></a></div></footer>
@@ -154,17 +203,17 @@
 <textarea aria-label="Edit your message" rows="8"></textarea><div class="buttons"><button id="copy" class="btn">Copy message</button><button id="copyLink" class="textlink">Copy link</button><button class="textlink" id="native" hidden>Share <svg><use href="#share"/></svg></button></div><div class="status" role="status"></div>
 </dialog>
 <dialog id="pledge" class="sheet" aria-labelledby="pledgeTitle"><button class="close circle" aria-label="Close pledge"><svg><use href="#cross"/></svg></button><h2 id="pledgeTitle">Make your pledge.</h2>
-<div class="toggle"><button id="public" aria-pressed="true">Sign publicly</button><button id="private" aria-pressed="false">Private card</button></div>
+<div class="toggle"><button id="public" aria-pressed="true">Sign publicly</button><button id="private" aria-pressed="false">My poster</button></div>
 <div id="publicPanel"><p>On the public pledge wall, add a ❤️ reaction to the opening post to sign. You can also leave a comment about why the markhor matters to you.</p>
-<p class="fine">You’ll need a GitHub account. Your username and any comment will be public. Remove your heart at any time to withdraw. For a private pledge, choose the card instead.</p>
+<p class="fine">You’ll need a GitHub account. Your username and any comment will be public. Remove your heart at any time to withdraw. Choose My poster to make a private pledge.</p>
 <a class="btn" href="https://github.com/shabirkhan-dev/markhor-campaign/issues/1" target="_blank" rel="noopener">Open pledge wall <svg><use href="#up"/></svg></a></div>
 <form id="privatePanel" hidden>
-<p class="fine">Make a personal pledge card. Your details stay in this browser unless you share the card yourself.</p>
+<p class="fine">Your name, location and message will appear on your poster. They stay in this browser until you share the image.</p>
 <label>Your name<input name="person" required maxlength="50" autocomplete="given-name" placeholder="Name or initials"></label>
 <label>Location (optional)<input name="location" maxlength="50" placeholder="City or country"></label>
 <label>Your message (optional)<textarea name="note" maxlength="160" rows="2" placeholder="Why do you stand for the markhor?"></textarea></label>
-<button class="btn" type="submit">Create my card</button></form>
-<div id="saved" hidden><div id="cardView"></div><div class="buttons"><button class="btn" id="download">Save image</button><button id="allCards" class="textlink">Saved pledges</button></div><div class="status" role="status"></div></div>
+<button class="btn" type="submit">Create my poster</button></form>
+<div id="saved" hidden><div id="cardView"></div><div id="moreInks"></div><div class="buttons"><button class="btn" id="shareCard">Share my poster</button><button class="textlink" id="download">Save image</button><button id="allCards" class="textlink">Saved pledges</button></div><div class="status" role="status"></div></div>
 <div id="list" hidden></div></dialog>
 </body>
 </html>

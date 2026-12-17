@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="720" viewBox="0 0 600 720">
+<defs>
+<g id="line" fill="none" stroke="#b26f26" stroke-width="1">
+<path d="M-140 185 C-24 165 48 151 39 89 S2 28 82 -43 Q118 -70 147 -190"/>
+<path d="M-140 192 C-12 173 57 156 46 89 S10 26 91 -41 Q125 -75 154 -190"/>
+<path d="M-140 204 C8 182 71 162 56 89 S20 21 103 -40 Q130 -72 167 -190"/>
+</g>
+<g id="rings">
+<use href="#line"/><use href="#line" x="25" y="26"/><use href="#line" x="53" y="50"/><use href="#line" x="78" y="77"/><use href="#line" x="102" y="106"/><use href="#line" x="125" y="132"/>
+</g>
+</defs><use href="#rings" x="-43" y="-29"/><use href="#rings" transform="translate(685 65) scale(-1.14 1.28)"/><use href="#rings" transform="translate(640 610) scale(-1 -1)"/><use href="#rings" transform="translate(-54 580) scale(1 -1)"/>
+</svg>
